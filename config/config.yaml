@@ -1,0 +1,140 @@
+# AI-Based Workplace Safety Monitoring System Configuration
+
+project:
+  name: "Workplace Safety Compliance Monitor"
+  version: "1.0.0"
+  author: "QMUL Final Year Project"
+
+# Data Configuration
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  augmented_dir: "data/augmented"
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  seed: 42
+
+# Image Processing
+image:
+  target_size: [640, 640]
+  normalization: true
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+# Data Augmentation
+augmentation:
+  enabled: true
+  rotation_range: 15
+  width_shift_range: 0.1
+  height_shift_range: 0.1
+  brightness_range: [0.8, 1.2]
+  horizontal_flip: true
+  zoom_range: 0.1
+
+# Computer Vision Layer - PPE Detection
+ppe_detection:
+  model_type: "yolov8"  # Options: yolov8, faster-rcnn, ssd
+  model_size: "yolov8m"  # yolov8n, yolov8s, yolov8m, yolov8l, yolov8x
+  confidence_threshold: 0.5
+  iou_threshold: 0.45
+  classes:
+    - "helmet"
+    - "vest"
+    - "goggles"
+    - "gloves"
+    - "boots"
+    - "person"
+  required_ppe:
+    - "helmet"
+    - "vest"
+
+# Machine Learning Classification Layer
+ml_classifier:
+  model_type: "ensemble"  # Options: random_forest, svm, xgboost, ensemble
+  models:
+    random_forest:
+      n_estimators: 200
+      max_depth: 15
+      min_samples_split: 5
+      min_samples_leaf: 2
+    xgboost:
+      n_estimators: 150
+      max_depth: 10
+      learning_rate: 0.1
+    svm:
+      kernel: "rbf"
+      C: 1.0
+      gamma: "scale"
+
+# Hybrid Model Integration
+hybrid_model:
+  vision_weight: 0.6
+  ml_weight: 0.4
+  ensemble_method: "weighted_average"  # Options: weighted_average, voting, stacking
+  confidence_threshold: 0.7
+
+# Training Configuration
+training:
+  batch_size: 16
+  epochs: 50
+  learning_rate: 0.001
+  optimizer: "adam"
+  loss_function: "binary_crossentropy"
+  early_stopping:
+    enabled: true
+    patience: 10
+    monitor: "val_loss"
+  checkpoint:
+    save_best_only: true
+    monitor: "val_accuracy"
+
+# Evaluation Metrics
+evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "confusion_matrix"
+    - "roc_auc"
+  visualization: true
+
+# Dashboard Configuration
+dashboard:
+  framework: "streamlit"  # Options: streamlit, flask, gradio
+  host: "localhost"
+  port: 8501
+  theme: "light"
+  refresh_rate: 5  # seconds
+  max_upload_size: 200  # MB
+
+# Alert System
+alerts:
+  enabled: true
+  severity_levels:
+    critical: 0.9
+    high: 0.75
+    medium: 0.6
+    low: 0.4
+  notification_channels:
+    - "dashboard"
+    - "log"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/safety_monitor.log"
+
+# Model Paths
+models:
+  ppe_detector: "models/saved_models/ppe_detector.pt"
+  ml_classifier: "models/saved_models/ml_classifier.pkl"
+  hybrid_model: "models/saved_models/hybrid_model.pkl"
+
+# Performance
+performance:
+  num_workers: 4
+  use_gpu: true
+  mixed_precision: false
